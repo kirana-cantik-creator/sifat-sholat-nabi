@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#173b2b" id="themeColor">
+<title>Sifat Shalat Nabi ﷺ — Jilid 1</title>
+<style>
+:root{
+  --z:1;
+  --bg:#dcd8cc; --bar:#173b2b; --barink:#f6f0dc; --barline:#2c5742;
+  --panel:#fbf8f0; --ink:#26231c; --soft:#6b6558; --line:#ddd5bf;
+  --gold:#d8b45a; --goldink:#1b2a20; --pagefilter:none;
+  --serif:Georgia,"Times New Roman",serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+body[data-tema="sepia"]{--bg:#e8dcc0; --pagefilter:sepia(.5) saturate(.85) brightness(.97);}
+body[data-tema="malam"]{
+  --bg:#101311; --bar:#0b100d; --barink:#cdd4ca; --barline:#222b25;
+  --panel:#1a201c; --ink:#dde2d9; --soft:#97a094; --line:#2d3730;
+  --gold:#c9a44c; --goldink:#14170f;
+  --pagefilter:invert(.92) hue-rotate(180deg) brightness(.92);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);overflow-x:auto;
+  padding:calc(54px + env(safe-area-inset-top)) 0 calc(96px + env(safe-area-inset-bottom));}
+button,input{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* halaman */
+#page{display:block;width:calc(min(100vw,920px) * var(--z));height:auto;margin:0 auto;background:#fff;
+  filter:var(--pagefilter);transition:opacity .15s}
+#page.loading{opacity:.35}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:var(--bg);
+  font-family:var(--serif);font-size:18px;color:var(--soft);z-index:50}
+
+/* bilah atas dan bawah */
+.bar{position:fixed;left:0;right:0;z-index:20;background:var(--bar);color:var(--barink);
+  transition:transform .2s ease;}
+#top{top:0;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;display:flex;align-items:center;gap:8px;
+  border-bottom:1px solid var(--barline);min-height:48px}
+#top h1{margin:0;font:700 16px/1.2 var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bottom{bottom:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--barline)}
+body.bars-off #top{transform:translateY(-110%)}
+body.bars-off #bottom{transform:translateY(110%)}
+
+.tbtn{background:transparent;color:var(--barink);border:1px solid var(--barline);border-radius:8px;padding:7px 11px;font-size:14px}
+.tbtn[aria-pressed="true"]{background:var(--gold);color:var(--goldink);border-color:var(--gold);font-weight:700}
+.nav{display:flex;align-items:center;gap:10px;margin-top:6px}
+.nav button{flex:0 0 auto;background:var(--gold);color:var(--goldink);border:0;border-radius:9px;padding:10px 14px;font-weight:700;min-width:44px}
+.nav button:disabled{opacity:.35}
+.pos{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:14px}
+.pos input{width:64px;text-align:center;border:1px solid var(--barline);border-radius:8px;background:rgba(255,255,255,.08);color:var(--barink);padding:7px 4px}
+#slider{width:100%;accent-color:var(--gold);margin:2px 0 0;display:block}
+
+/* panel */
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--panel);color:var(--ink);
+  border-radius:16px 16px 0 0;border-top:1px solid var(--line);max-height:78dvh;overflow:auto;
+  padding:16px 16px calc(20px + env(safe-area-inset-bottom));max-width:640px;margin:0 auto;box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+.panel[hidden],#scrim[hidden]{display:none}
+.phead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.phead h2{margin:0;font:700 18px var(--serif)}
+.close{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:8px;padding:6px 12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.opt{flex:1;min-width:84px;padding:10px;border:1px solid var(--line);border-radius:9px;background:transparent;color:var(--ink)}
+.opt[aria-pressed="true"]{background:var(--bar);color:var(--barink);border-color:var(--bar)}
+label.f{display:block;font-size:14px;color:var(--soft);margin:14px 0 4px}
+input[type=range]{width:100%;accent-color:var(--bar)}
+.primary{background:var(--gold);color:var(--goldink);border:0;border-radius:9px;padding:11px 14px;font-weight:700;width:100%}
+.help{font-size:13px;line-height:1.55;color:var(--soft);margin:14px 0 0}
+.help p{margin:0 0 6px}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.mgo{background:var(--bar);color:var(--barink);border:0;border-radius:8px;padding:8px 10px;font-size:14px;white-space:nowrap}
+.mrow input{min-width:0;border:1px solid var(--line);border-radius:8px;padding:8px;background:transparent;color:var(--ink)}
+.mdel{background:transparent;border:0;color:var(--soft);text-decoration:underline;padding:6px}
+#markEmpty{color:var(--soft);font-size:14px;margin:12px 0}
+
+
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.tabs .opt{padding:9px}
+textarea{width:100%;font:inherit;line-height:1.5;border:1px solid var(--line);border-radius:9px;padding:10px;background:transparent;color:var(--ink);resize:vertical}
+.nbox label{display:block;font-size:14px;color:var(--soft);margin:0 0 4px}
+.nbox textarea{min-height:92px}
+.btns{display:flex;gap:8px;margin:8px 0}
+.btns .primary{flex:1}
+.sec{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:9px;padding:11px 14px}
+.sec[aria-pressed="true"]{background:var(--bar);color:var(--barink);border-color:var(--bar)}
+.msg{font-size:13px;color:var(--soft);min-height:18px;margin:2px 0 0}
+.search{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px;background:transparent;color:var(--ink);margin:14px 0 8px}
+.scope{display:flex;gap:8px;margin-bottom:6px}
+.scope .opt{padding:7px;font-size:14px}
+.ncard{border:1px solid var(--line);border-radius:10px;padding:10px;margin:10px 0}
+.nhead{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.nhead .when{flex:1;font-size:12px;color:var(--soft)}
+.ncard textarea{min-height:56px;overflow:hidden;resize:none}
+.backup{margin-top:18px;padding-top:12px;border-top:1px solid var(--line)}
+.backup h3{margin:0 0 6px;font:700 15px var(--serif)}
+.backup .btns{flex-wrap:wrap}
+.backup .sec{font-size:14px;padding:9px 12px}
+#noteEmpty{color:var(--soft);font-size:14px;margin:12px 0}
+@media (max-width:430px){#top h1{display:none}#top .tbtn{flex:1;padding:7px 4px;font-size:13px}}
+
+
+.res{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.5}
+.res mark{background:var(--gold);color:var(--goldink);border-radius:3px;padding:0 2px}
+.res .tag{display:block;font-size:12px;color:var(--soft)}
+#err{position:fixed;left:16px;right:16px;top:28%;max-width:420px;margin:0 auto;z-index:45;background:var(--panel);color:var(--ink);
+  border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#err[hidden]{display:none}
+#err p{margin:0 0 10px;line-height:1.5;font-size:14px}
+
+
+#lock{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#lock[hidden]{display:none}
+#lock h2{font:700 22px var(--serif);margin:0;color:var(--ink)}
+#lock p{margin:0;color:var(--soft);font-size:14px;line-height:1.5;max-width:340px}
+#lock input[type=password],#lock input[type=text]{width:100%;max-width:340px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font-size:16px}
+#lock label{font-size:14px;color:var(--soft);display:flex;gap:8px;align-items:center;width:100%;max-width:340px;text-align:left}
+#lock .primary{max-width:340px}
+#lockMsg{min-height:20px;color:var(--ink)}
+
+@media (prefers-reduced-motion:reduce){.bar,#page{transition:none}}
+@media print{.bar,#scrim,.panel{display:none}body{padding:0}}
+</style>
+</head>
+<body data-tema="terang">
+<div id="boot">Membuka buku…</div>
+<form id="lock" hidden>
+  <h2>Sifat Shalat Nabi ﷺ</h2>
+  <p>Buku ini dikunci. Masukkan sandi untuk membukanya.</p>
+  <input type="password" id="pw" autocomplete="current-password" aria-label="Sandi" autocapitalize="none" spellcheck="false">
+  <label><input type="checkbox" id="showPw"> Tampilkan sandi</label>
+  <label><input type="checkbox" id="remember"> Ingat di perangkat ini</label>
+  <button class="primary" type="submit" id="lockGo">Buka buku</button>
+  <p id="lockMsg" role="alert"></p>
+</form>
+<div id="err" role="alert" hidden><p id="errTxt"></p><button class="sec" id="errBtn">Coba lagi</button></div>
+
+<header class="bar" id="top">
+  <h1>Sifat Shalat Nabi ﷺ · Jilid 1</h1>
+  <button class="tbtn" id="markBtn" aria-pressed="false">Tandai</button>
+  <button class="tbtn" id="openSearch">Cari</button>
+  <button class="tbtn" id="openNotes">Catatan</button>
+  <button class="tbtn" id="openView">Tampilan</button>
+</header>
+
+<main><img id="page" alt="Halaman buku"></main>
+
+<nav class="bar" id="bottom" aria-label="Navigasi halaman">
+  <input type="range" id="slider" min="1" value="1" aria-label="Geser untuk pindah halaman">
+  <div class="nav">
+    <button id="prev" aria-label="Halaman sebelumnya">‹ Sebelumnya</button>
+    <div class="pos"><input id="num" type="number" min="1" inputmode="numeric" aria-label="Nomor halaman"><span>dari <span id="total"></span> (<span id="pct">0</span>%)</span></div>
+    <button id="next" aria-label="Halaman berikutnya">Berikutnya ›</button>
+  </div>
+</nav>
+
+<div id="scrim" hidden></div>
+
+<section class="panel" id="pnlNotes" hidden aria-label="Catatan dan penanda">
+  <div class="phead"><h2>Catatan</h2><button class="close" data-close>Tutup</button></div>
+  <div class="tabs" id="tabs">
+    <button class="opt" data-tab="notes" aria-pressed="true">Catatan</button>
+    <button class="opt" data-tab="marks" aria-pressed="false">Penanda</button>
+  </div>
+
+  <div id="tabNotes">
+    <div class="nbox">
+      <label for="noteText">Catatan untuk halaman <b id="noteP">1</b></label>
+      <textarea id="noteText" placeholder="Tulis catatanmu di sini"></textarea>
+      <div class="btns">
+        <button class="sec" id="dictBtn" aria-pressed="false" hidden>Dikte suara</button>
+        <button class="primary" id="noteSave">Simpan catatan</button>
+      </div>
+      <p class="msg" id="noteMsg" aria-live="polite"></p>
+    </div>
+    <input class="search" id="noteSearch" type="search" placeholder="Cari di catatan" aria-label="Cari di catatan">
+    <div class="scope" id="scope">
+      <button class="opt" data-scope="all" aria-pressed="true">Semua halaman</button>
+      <button class="opt" data-scope="here" aria-pressed="false">Halaman ini</button>
+    </div>
+    <p id="noteEmpty"></p>
+    <div id="noteList"></div>
+  </div>
+
+  <div id="tabMarks" hidden>
+    <button class="primary" id="markHere">Tandai halaman ini</button>
+    <p id="markEmpty">Belum ada penanda. Buka halaman yang ingin kamu simpan, lalu ketuk Tandai.</p>
+    <div id="markList"></div>
+  </div>
+
+  <div class="backup">
+    <h3>Cadangan</h3>
+    <div class="btns">
+      <button class="sec" id="expJson">Simpan cadangan</button>
+      <button class="sec" id="expTxt">Simpan sebagai teks</button>
+      <button class="sec" id="impBtn">Pulihkan cadangan</button>
+      <input type="file" id="impFile" accept=".json,application/json" hidden>
+    </div>
+    <p class="msg" id="backupMsg" aria-live="polite"></p>
+  </div>
+</section>
+
+<section class="panel" id="pnlSearch" hidden aria-label="Cari">
+  <div class="phead"><h2>Cari</h2><button class="close" data-close>Tutup</button></div>
+  <label class="f" for="q" style="margin-top:0">Cari di catatan dan penanda</label>
+  <input class="search" id="q" type="search" placeholder="Ketik kata yang dicari" style="margin-top:0">
+  <p class="msg" id="qInfo" aria-live="polite"></p>
+  <div id="qRes"></div>
+  <div class="backup">
+    <h3>Buka halaman dari daftar isi</h3>
+    <div class="btns"><button class="sec" id="tocBtn">Buka daftar isi</button></div>
+    <div class="nbox">
+      <label for="printNo">Nomor halaman cetak (angka di daftar isi)</label>
+      <div class="btns">
+        <input class="search" id="printNo" type="number" inputmode="numeric" min="1" max="509" style="margin:0;flex:1">
+        <button class="primary" id="printGo" style="flex:0 0 96px">Buka</button>
+      </div>
+    </div>
+    <p class="msg" id="printMsg" aria-live="polite"></p>
+  </div>
+  <p class="help">Isi buku berupa gambar hasil scan, jadi kata di dalam halaman tidak ikut tercari. Untuk mencari topik, buka daftar isi, lihat nomor halaman cetaknya, lalu ketik di kolom di atas.</p>
+</section>
+
+<section class="panel" id="pnlView" hidden aria-label="Pengaturan tampilan">
+  <div class="phead"><h2>Tampilan</h2><button class="close" data-close>Tutup</button></div>
+  <label class="f">Warna halaman</label>
+  <div class="row" id="temaRow">
+    <button class="opt" data-tema="terang" aria-pressed="true">Terang</button>
+    <button class="opt" data-tema="sepia" aria-pressed="false">Sepia</button>
+    <button class="opt" data-tema="malam" aria-pressed="false">Malam</button>
+  </div>
+  <label class="f" for="zoom">Ukuran halaman: <b id="zoomVal">100%</b></label>
+  <input type="range" id="zoom" min="60" max="300" step="10" value="100">
+  <div class="row"><button class="opt" id="fit">Pas lebar layar</button><button class="opt" id="wake" aria-pressed="false" hidden>Layar tetap menyala</button><button class="opt" id="lockNow" hidden>Kunci buku</button></div>
+  <div class="help">
+    <p>Ketuk sisi kiri atau kanan halaman untuk pindah halaman, ketuk bagian tengah untuk menampilkan atau menyembunyikan menu. Geser ke kiri atau kanan juga bisa.</p>
+    <p>Di keyboard: panah kiri/kanan pindah halaman, Home dan End ke awal dan akhir, B untuk menandai, N untuk mode malam. Catatan dan penanda bisa disimpan sebagai cadangan lewat panel Catatan.</p>
+    <p>Nomor halaman mengikuti urutan scan (1 sampai 514), bukan nomor cetak di buku. Halaman terakhir yang kamu baca, penanda, dan pengaturan tersimpan otomatis di perangkat ini.</p>
+  </div>
+</section>
+
+<script>
+var ENC = {"salt": "gDtbCy/il9WrhJP8TDTHYA==", "iter": 600000, "check": "7LYs/17mBloukn7aMOHMmcH+EL42NbPTZTobZbmPzCDpBA=="};
+var TOTAL = 514, CH = 50, NCH = 11, chunkP = {}, key = null, cache = {}, order = [], KEYSTORE = 'ssn-kunci-v1';
+function $(id){ return document.getElementById(id); }
+function b64d(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+function b64e(u8){ var s = ''; for (var i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]); return btoa(s); }
+function loadChunk(k){
+  if (window.__pg && window.__pg[k]) return Promise.resolve(window.__pg[k]);
+  if (chunkP[k]) return chunkP[k];
+  chunkP[k] = new Promise(function(res, rej){
+    var s = document.createElement('script');
+    s.src = 'pages-' + (k < 9 ? '0' : '') + (k + 1) + '.js';
+    s.onload = function(){
+      if (window.__pg && window.__pg[k]) res(window.__pg[k]);
+      else { delete chunkP[k]; rej(new Error('kosong')); }
+    };
+    s.onerror = function(){ delete chunkP[k]; s.remove(); rej(new Error('gagal')); };
+    document.head.appendChild(s);
+  });
+  return chunkP[k];
+}
+function getPage(i){
+  if (!key) return Promise.reject(new Error('terkunci'));
+  if (cache[i]) return Promise.resolve(cache[i]);
+  var k = Math.floor(i / CH);
+  return loadChunk(k).then(function(a){
+    var u = b64d(a[i - k * CH]);
+    return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12));
+  }).then(function(buf){
+    var url = URL.createObjectURL(new Blob([buf], { type: 'image/jpeg' }));
+    if (cache[i]) { URL.revokeObjectURL(url); return cache[i]; }
+    cache[i] = url; order.push(i);
+    while (order.length > 14) { var o = order.shift(); URL.revokeObjectURL(cache[o]); delete cache[o]; }
+    return url;
+  });
+}
+function ensureNear(i){ if (key && i >= 0 && i < TOTAL) loadChunk(Math.floor(i / CH)).catch(function(){}); }
+function deriveKey(pw){
+  return crypto.subtle.importKey('raw', new TextEncoder().encode(pw), 'PBKDF2', false, ['deriveKey']).then(function(km){
+    return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(ENC.salt), iterations: ENC.iter, hash: 'SHA-256' },
+      km, { name: 'AES-GCM', length: 256 }, true, ['decrypt']);
+  });
+}
+function checkKey(k){
+  var u = b64d(ENC.check);
+  return crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k, u.slice(12))
+    .then(function(b){ return new TextDecoder().decode(b) === 'ssn-ok'; }, function(){ return false; });
+}
+function requireUnlock(cb){
+  var lock = $('lock'), msg = $('lockMsg'), pw = $('pw'), go = $('lockGo');
+  $('lockNow').hidden = false;
+  $('lockNow').onclick = function(){ try { localStorage.removeItem(KEYSTORE); } catch (e) {} location.reload(); };
+  $('showPw').onchange = function(){ pw.type = this.checked ? 'text' : 'password'; };
+  function done(k){ key = k; pw.value = ''; lock.hidden = true; cb(); }
+  function ask(){ lock.hidden = false; try { pw.focus(); } catch (e) {} }
+  if (!window.crypto || !crypto.subtle) {
+    lock.hidden = false; go.disabled = true; pw.disabled = true;
+    msg.textContent = 'Browser ini tidak mendukung pembukaan buku berkunci. Buka lewat alamat https di Chrome, Safari, Edge, atau Firefox terbaru.';
+    return;
+  }
+  var saved = null; try { saved = localStorage.getItem(KEYSTORE); } catch (e) {}
+  if (saved) {
+    crypto.subtle.importKey('raw', b64d(saved), 'AES-GCM', true, ['decrypt']).then(function(k){
+      return checkKey(k).then(function(ok){ if (ok) done(k); else { try { localStorage.removeItem(KEYSTORE); } catch (e) {} ask(); } });
+    }).catch(ask);
+  } else ask();
+  lock.onsubmit = function(e){
+    e.preventDefault();
+    if (!pw.value) { msg.textContent = 'Ketik sandinya dulu.'; return; }
+    go.disabled = true; msg.textContent = 'Memeriksa sandi…';
+    deriveKey(pw.value).then(function(k){
+      return checkKey(k).then(function(ok){
+        if (!ok) { msg.textContent = 'Sandi salah. Periksa huruf dan tanda hubung, lalu coba lagi.'; return; }
+        msg.textContent = '';
+        if ($('remember').checked) {
+          crypto.subtle.exportKey('raw', k).then(function(raw){ try { localStorage.setItem(KEYSTORE, b64e(new Uint8Array(raw))); } catch (e) {} });
+        }
+        done(k);
+      });
+    }).catch(function(){ msg.textContent = 'Terjadi kesalahan saat memeriksa sandi.'; }).then(function(){ go.disabled = false; });
+  };
+}
+</script>
+<script>
+(function(){
+  'use strict';
+  var N = TOTAL;
+  var $ = function(id){ return document.getElementById(id); };
+  var img = $('page'), slider = $('slider'), num = $('num');
+  var prevB = $('prev'), nextB = $('next'), markBtn = $('markBtn');
+  var KEY = 'ssn-jilid1-v1';
+  var st = { p: 1, zoom: 1, tema: 'terang', marks: [], notes: [], wake: false };
+
+  function cleanMarks(a){
+    return (Array.isArray(a) ? a : []).filter(function(m){ return m && Number.isInteger(m.p) && m.p >= 1 && m.p <= N; })
+      .map(function(m){ return { p: m.p, note: String(m.note || '').slice(0, 200) }; });
+  }
+  function cleanNotes(a){
+    return (Array.isArray(a) ? a : []).filter(function(n){ return n && Number.isInteger(n.p) && n.p >= 1 && n.p <= N && typeof n.text === 'string'; })
+      .map(function(n){ return { id: String(n.id || (Date.now() + '-' + Math.random().toString(36).slice(2, 8))), p: n.p, text: n.text.slice(0, 5000), t: Number(n.t) || Date.now() }; });
+  }
+
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) {
+      var o = JSON.parse(raw);
+      if (o && Number.isInteger(o.p) && o.p >= 1 && o.p <= N) st.p = o.p;
+      if (o && typeof o.zoom === 'number' && o.zoom >= .6 && o.zoom <= 3) st.zoom = o.zoom;
+      if (o && ['terang','sepia','malam'].indexOf(o.tema) >= 0) st.tema = o.tema;
+      st.marks = cleanMarks(o && o.marks);
+      st.notes = cleanNotes(o && o.notes);
+      st.wake = !!(o && o.wake);
+    }
+  } catch (e) {}
+
+  function save(){ try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
+  function isMarked(n){ return st.marks.some(function(m){ return m.p === n; }); }
+  function noteCount(n){ return st.notes.filter(function(x){ return x.p === n; }).length; }
+
+  $('total').textContent = N;
+  num.max = N; slider.max = N;
+  function pageSrc(b){ return b.indexOf('blob:') === 0 ? b : 'data:image/jpeg;base64,' + b; }
+
+  var token = 0;
+  function showErr(){
+    $('boot').style.display = 'none'; img.classList.remove('loading');
+    $('errTxt').textContent = 'Halaman ' + st.p + ' belum bisa dimuat. Pastikan semua file pages-01.js sampai pages-11.js berada di folder yang sama dengan index.html.';
+    $('err').hidden = false;
+  }
+  function show(n){
+    n = Math.max(1, Math.min(N, Math.round(Number(n)) || 1));
+    st.p = n;
+    var my = ++token;
+    $('err').hidden = true;
+    img.classList.add('loading');
+    getPage(n - 1).then(function(b){
+      if (my !== token) return;
+      img.onload = function(){ img.classList.remove('loading'); $('boot').style.display = 'none'; };
+      img.src = pageSrc(b);
+    }).catch(function(){ if (my === token) showErr(); });
+    img.alt = 'Halaman ' + n + ' dari ' + N;
+    num.value = n; slider.value = n;
+    $('pct').textContent = Math.round(n / N * 100);
+    prevB.disabled = n === 1; nextB.disabled = n === N;
+    refreshMark();
+    window.scrollTo(0, 0);
+    save();
+    ensureNear(n + 7);
+    [n - 2, n].forEach(function(i){
+      if (i >= 0 && i < N) getPage(i).then(function(b){ (new Image()).src = pageSrc(b); }).catch(function(){});
+    });
+  }
+  $('errBtn').onclick = function(){ show(st.p); };
+  function go(d){ show(st.p + d); }
+
+  function refreshMark(){
+    var on = isMarked(st.p);
+    markBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    markBtn.textContent = on ? 'Ditandai' : 'Tandai';
+    $('markHere').textContent = on ? 'Hapus penanda halaman ' + st.p : 'Tandai halaman ' + st.p;
+    var c = noteCount(st.p);
+    $('openNotes').textContent = c ? 'Catatan (' + c + ')' : 'Catatan';
+  }
+  function toggleMark(){
+    if (isMarked(st.p)) st.marks = st.marks.filter(function(m){ return m.p !== st.p; });
+    else st.marks.push({ p: st.p, note: '' });
+    save(); refreshMark(); renderMarks();
+  }
+
+  /* ---------- penanda ---------- */
+  function renderMarks(){
+    var box = $('markList'); box.textContent = '';
+    var list = st.marks.slice().sort(function(a, b){ return a.p - b.p; });
+    $('markEmpty').hidden = list.length > 0;
+    list.forEach(function(m){
+      var row = document.createElement('div'); row.className = 'mrow';
+      var g = document.createElement('button'); g.className = 'mgo'; g.textContent = 'Hal. ' + m.p;
+      g.onclick = function(){ closePanels(); show(m.p); };
+      var inp = document.createElement('input'); inp.type = 'text'; inp.maxLength = 200;
+      inp.value = m.note; inp.placeholder = 'Label (opsional)';
+      inp.setAttribute('aria-label', 'Label penanda halaman ' + m.p);
+      inp.oninput = function(){ m.note = inp.value; save(); };
+      var d = document.createElement('button'); d.className = 'mdel'; d.textContent = 'Hapus';
+      d.setAttribute('aria-label', 'Hapus penanda halaman ' + m.p);
+      d.onclick = function(){ st.marks = st.marks.filter(function(x){ return x !== m; }); save(); refreshMark(); renderMarks(); };
+      row.appendChild(g); row.appendChild(inp); row.appendChild(d); box.appendChild(row);
+    });
+  }
+
+  /* ---------- catatan ---------- */
+  var scope = 'all', draftP = 1;
+  var noteText = $('noteText');
+  function fmtDate(t){
+    try { return new Date(t).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; }
+  }
+  function grow(ta){ ta.style.height = 'auto'; ta.style.height = (ta.scrollHeight + 2) + 'px'; }
+
+  function renderNotes(){
+    var box = $('noteList'); box.textContent = '';
+    var q = $('noteSearch').value.trim().toLowerCase();
+    var list = st.notes.filter(function(n){
+      return (scope === 'all' || n.p === st.p) && (!q || n.text.toLowerCase().indexOf(q) >= 0);
+    }).sort(function(a, b){ return a.p - b.p || a.t - b.t; });
+    var empty = $('noteEmpty');
+    if (list.length) { empty.hidden = true; }
+    else {
+      empty.hidden = false;
+      empty.textContent = st.notes.length === 0
+        ? 'Belum ada catatan. Tulis di kolom atas, lalu ketuk Simpan catatan.'
+        : (q ? 'Tidak ada catatan yang cocok dengan pencarian.' : 'Belum ada catatan di halaman ini.');
+    }
+    list.forEach(function(n){
+      var card = document.createElement('div'); card.className = 'ncard';
+      var head = document.createElement('div'); head.className = 'nhead';
+      var g = document.createElement('button'); g.className = 'mgo'; g.textContent = 'Hal. ' + n.p;
+      g.onclick = function(){ closePanels(); show(n.p); };
+      var w = document.createElement('span'); w.className = 'when'; w.textContent = fmtDate(n.t);
+      var d = document.createElement('button'); d.className = 'mdel'; d.textContent = 'Hapus';
+      d.setAttribute('aria-label', 'Hapus catatan halaman ' + n.p);
+      d.onclick = function(){
+        st.notes = st.notes.filter(function(x){ return x !== n; });
+        save(); refreshMark(); renderNotes();
+      };
+      head.appendChild(g); head.appendChild(w); head.appendChild(d);
+      var ta = document.createElement('textarea'); ta.value = n.text; ta.maxLength = 5000;
+      ta.setAttribute('aria-label', 'Isi catatan halaman ' + n.p);
+      ta.oninput = function(){ n.text = ta.value; grow(ta); save(); };
+      card.appendChild(head); card.appendChild(ta); box.appendChild(card);
+      grow(ta);
+    });
+  }
+
+  function saveNote(){
+    var text = noteText.value.trim();
+    if (!text) { $('noteMsg').textContent = 'Tulis catatan dulu sebelum menyimpan.'; noteText.focus(); return; }
+    stopDictation();
+    st.notes.push({ id: Date.now() + '-' + Math.random().toString(36).slice(2, 8), p: draftP, text: text.slice(0, 5000), t: Date.now() });
+    noteText.value = '';
+    $('noteMsg').textContent = 'Catatan disimpan di halaman ' + draftP + '.';
+    draftP = st.p; $('noteP').textContent = draftP;
+    save(); refreshMark(); renderNotes();
+  }
+  $('noteSave').onclick = saveNote;
+  $('noteSearch').oninput = renderNotes;
+  Array.prototype.forEach.call(document.querySelectorAll('#scope .opt'), function(b){
+    b.onclick = function(){
+      scope = b.getAttribute('data-scope');
+      Array.prototype.forEach.call(document.querySelectorAll('#scope .opt'), function(x){
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      renderNotes();
+    };
+  });
+
+  /* tab catatan / penanda */
+  function setTab(name){
+    $('tabNotes').hidden = name !== 'notes';
+    $('tabMarks').hidden = name !== 'marks';
+    Array.prototype.forEach.call(document.querySelectorAll('#tabs .opt'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-tab') === name ? 'true' : 'false');
+    });
+    if (name === 'marks') renderMarks(); else renderNotes();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#tabs .opt'), function(b){
+    b.onclick = function(){ setTab(b.getAttribute('data-tab')); };
+  });
+
+  /* ---------- dikte suara ---------- */
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  var rec = null, want = false, prefix = '';
+  var dictBtn = $('dictBtn');
+  if (SR) dictBtn.hidden = false;
+  function setDictUI(on){
+    dictBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    dictBtn.textContent = on ? 'Berhenti dikte' : 'Dikte suara';
+  }
+  function startSession(){
+    prefix = noteText.value;
+    rec = new SR();
+    rec.lang = 'id-ID'; rec.interimResults = true; rec.continuous = false;
+    rec.onresult = function(e){
+      var txt = '';
+      for (var i = 0; i < e.results.length; i++) txt += e.results[i][0].transcript;
+      var sep = prefix && !/\s$/.test(prefix) ? ' ' : '';
+      noteText.value = prefix + sep + txt;
+    };
+    rec.onerror = function(e){
+      want = false;
+      var m = { 'not-allowed': 'Izin mikrofon ditolak. Izinkan mikrofon di pengaturan browser.',
+                'service-not-allowed': 'Dikte tidak diizinkan di sini. Coba buka lewat alamat https.',
+                'no-speech': 'Tidak ada suara terdengar.',
+                'network': 'Dikte butuh koneksi internet.' }[e.error];
+      $('noteMsg').textContent = m || 'Dikte tidak tersedia di browser ini.';
+    };
+    rec.onend = function(){
+      if (want) { try { startSession(); } catch (err) { want = false; setDictUI(false); } }
+      else setDictUI(false);
+    };
+    rec.start();
+  }
+  function startDictation(){
+    $('noteMsg').textContent = 'Mendengarkan… silakan bicara.';
+    want = true; setDictUI(true);
+    try { startSession(); } catch (err) { want = false; setDictUI(false); $('noteMsg').textContent = 'Dikte tidak tersedia di browser ini.'; }
+  }
+  function stopDictation(){
+    want = false;
+    if (rec) { try { rec.stop(); } catch (e) {} }
+    setDictUI(false);
+  }
+  dictBtn.onclick = function(){ if (want) { stopDictation(); $('noteMsg').textContent = ''; } else startDictation(); };
+
+  /* ---------- cadangan ---------- */
+  function download(name, text, type){
+    var b = new Blob([text], { type: type + ';charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(b); a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 600);
+  }
+  $('expJson').onclick = function(){
+    var data = { versi: 1, buku: 'Sifat Shalat Nabi Jilid 1', notes: st.notes, marks: st.marks, halaman: st.p };
+    download('catatan-sifat-shalat-nabi.json', JSON.stringify(data, null, 2), 'application/json');
+    $('backupMsg').textContent = 'Cadangan disimpan: ' + st.notes.length + ' catatan, ' + st.marks.length + ' penanda.';
+  };
+  $('expTxt').onclick = function(){
+    if (!st.notes.length) { $('backupMsg').textContent = 'Belum ada catatan untuk disimpan.'; return; }
+    var out = 'Catatan — Sifat Shalat Nabi, Jilid 1\n\n';
+    st.notes.slice().sort(function(a, b){ return a.p - b.p || a.t - b.t; }).forEach(function(n){
+      out += 'Halaman ' + n.p + ' (' + fmtDate(n.t) + ')\n' + n.text + '\n\n';
+    });
+    download('catatan-sifat-shalat-nabi.txt', out, 'text/plain');
+    $('backupMsg').textContent = 'Catatan disimpan sebagai teks.';
+  };
+  $('impBtn').onclick = function(){ $('impFile').click(); };
+  $('impFile').onchange = function(){
+    var f = this.files && this.files[0]; this.value = '';
+    if (!f) return;
+    var r = new FileReader();
+    r.onload = function(){
+      try {
+        var o = JSON.parse(r.result);
+        var nn = cleanNotes(o.notes), mm = cleanMarks(o.marks), addN = 0, addM = 0;
+        nn.forEach(function(n){ if (!st.notes.some(function(x){ return x.id === n.id; })) { st.notes.push(n); addN++; } });
+        mm.forEach(function(m){ if (!isMarked(m.p)) { st.marks.push(m); addM++; } });
+        save(); refreshMark(); renderNotes(); renderMarks();
+        $('backupMsg').textContent = 'Dipulihkan: ' + addN + ' catatan dan ' + addM + ' penanda baru.';
+      } catch (e) { $('backupMsg').textContent = 'File cadangan tidak dapat dibaca. Pilih file .json hasil Simpan cadangan.'; }
+    };
+    r.readAsText(f);
+  };
+
+  /* ---------- cari ---------- */
+  function snippet(text, q){
+    var i = text.toLowerCase().indexOf(q);
+    var s = Math.max(0, i - 30), e = Math.min(text.length, i + q.length + 60);
+    var f = document.createDocumentFragment();
+    if (s > 0) f.appendChild(document.createTextNode('…'));
+    f.appendChild(document.createTextNode(text.slice(s, i)));
+    var m = document.createElement('mark'); m.textContent = text.slice(i, i + q.length); f.appendChild(m);
+    f.appendChild(document.createTextNode(text.slice(i + q.length, e)));
+    if (e < text.length) f.appendChild(document.createTextNode('…'));
+    return f;
+  }
+  function renderSearch(){
+    var q = $('q').value.trim().toLowerCase(), box = $('qRes'); box.textContent = '';
+    if (!q) { $('qInfo').textContent = 'Ketik kata untuk mencari di catatan dan penandamu.'; return; }
+    var hits = [];
+    st.notes.forEach(function(n){ if (n.text.toLowerCase().indexOf(q) >= 0) hits.push({ p: n.p, kind: 'Catatan', text: n.text }); });
+    st.marks.forEach(function(m){ if (m.note && m.note.toLowerCase().indexOf(q) >= 0) hits.push({ p: m.p, kind: 'Penanda', text: m.note }); });
+    hits.sort(function(a, b){ return a.p - b.p; });
+    $('qInfo').textContent = hits.length ? hits.length + ' hasil ditemukan.' : 'Tidak ada hasil untuk kata itu di catatan dan penanda.';
+    hits.forEach(function(h){
+      var row = document.createElement('div'); row.className = 'res';
+      var g = document.createElement('button'); g.className = 'mgo'; g.textContent = 'Hal. ' + h.p;
+      g.onclick = function(){ closePanels(); show(h.p); };
+      var d = document.createElement('div');
+      var tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = h.kind;
+      d.appendChild(tag); d.appendChild(snippet(h.text, q));
+      row.appendChild(g); row.appendChild(d); box.appendChild(row);
+    });
+  }
+  $('q').oninput = renderSearch;
+
+  /* nomor cetak -> nomor scan (dicek pada beberapa titik: 7→14, 53→60, 63→70, 67→72, 126→131, 295→300, 483→488, 509→514) */
+  function printedToScan(n){ if (n <= 63) return n + 7; if (n <= 66) return 71; return n + 5; }
+  function goPrinted(){
+    var n = parseInt($('printNo').value, 10);
+    if (!(n >= 1 && n <= 509)) { $('printMsg').textContent = 'Masukkan nomor antara 1 dan 509.'; return; }
+    closePanels(); show(printedToScan(n));
+  }
+  $('printGo').onclick = goPrinted;
+  $('printNo').onkeydown = function(e){ if (e.key === 'Enter') goPrinted(); };
+  $('tocBtn').onclick = function(){ closePanels(); show(6); };
+
+  /* ---------- tampilan ---------- */
+  var COLORS = { terang: '#173b2b', sepia: '#173b2b', malam: '#0b100d' };
+  function applyTema(){
+    document.body.setAttribute('data-tema', st.tema);
+    $('themeColor').setAttribute('content', COLORS[st.tema]);
+    Array.prototype.forEach.call(document.querySelectorAll('#temaRow .opt'), function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-tema') === st.tema ? 'true' : 'false');
+    });
+  }
+  function applyZoom(){
+    document.documentElement.style.setProperty('--z', st.zoom);
+    $('zoom').value = Math.round(st.zoom * 100);
+    $('zoomVal').textContent = Math.round(st.zoom * 100) + '%';
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('#temaRow .opt'), function(b){
+    b.onclick = function(){ st.tema = b.getAttribute('data-tema'); applyTema(); save(); };
+  });
+  $('zoom').oninput = function(){ st.zoom = Number(this.value) / 100; applyZoom(); save(); };
+  $('fit').onclick = function(){ st.zoom = 1; applyZoom(); save(); };
+
+  /* layar tetap menyala */
+  var lock = null, wakeBtn = $('wake');
+  function setWakeUI(){ wakeBtn.setAttribute('aria-pressed', st.wake ? 'true' : 'false'); }
+  function acquire(){
+    if (!st.wake || !navigator.wakeLock || document.visibilityState !== 'visible') return;
+    navigator.wakeLock.request('screen').then(function(l){ lock = l; l.addEventListener('release', function(){ lock = null; }); }).catch(function(){});
+  }
+  if (navigator.wakeLock) {
+    wakeBtn.hidden = false; setWakeUI();
+    wakeBtn.onclick = function(){
+      st.wake = !st.wake; setWakeUI(); save();
+      if (st.wake) acquire(); else if (lock) { lock.release(); lock = null; }
+    };
+    document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') acquire(); });
+    acquire();
+  }
+
+  /* ---------- panel ---------- */
+  var openPanel = null;
+  function setBars(on){ document.body.classList.toggle('bars-off', !on); }
+  function openP(id){
+    closePanels();
+    openPanel = $(id); openPanel.hidden = false; $('scrim').hidden = false; setBars(true);
+    if (id === 'pnlNotes') {
+      if (!noteText.value.trim()) draftP = st.p;
+      $('noteP').textContent = draftP;
+      $('noteMsg').textContent = ''; $('backupMsg').textContent = '';
+      setTab(document.querySelector('#tabs .opt[aria-pressed="true"]').getAttribute('data-tab'));
+    }
+    if (id === 'pnlSearch') { $('printMsg').textContent = ''; renderSearch(); $('q').focus(); return; }
+    var c = openPanel.querySelector('[data-close]'); if (c) c.focus();
+  }
+  function closePanels(){
+    stopDictation();
+    ['pnlNotes', 'pnlView', 'pnlSearch'].forEach(function(i){ $(i).hidden = true; });
+    $('scrim').hidden = true; openPanel = null;
+  }
+  $('openNotes').onclick = function(){ openP('pnlNotes'); };
+  $('openSearch').onclick = function(){ openP('pnlSearch'); };
+  $('openView').onclick = function(){ openP('pnlView'); };
+  $('scrim').onclick = function(){ closePanels(); };
+  Array.prototype.forEach.call(document.querySelectorAll('[data-close]'), function(b){ b.onclick = function(){ closePanels(); }; });
+  markBtn.onclick = toggleMark;
+  $('markHere').onclick = toggleMark;
+
+  /* ---------- navigasi ---------- */
+  prevB.onclick = function(){ go(-1); };
+  nextB.onclick = function(){ go(1); };
+  slider.oninput = function(){ num.value = slider.value; };
+  slider.onchange = function(){ show(slider.value); };
+  num.onkeydown = function(e){ if (e.key === 'Enter') { show(num.value); num.blur(); } };
+  num.onchange = function(){ show(num.value); };
+
+  img.addEventListener('click', function(e){
+    var s = window.getSelection && window.getSelection().toString();
+    if (s) return;
+    var fx = e.clientX / window.innerWidth;
+    if (st.zoom <= 1.05) {
+      if (fx < .28) { go(-1); return; }
+      if (fx > .72) { go(1); return; }
+    }
+    setBars(document.body.classList.contains('bars-off'));
+  });
+
+  var tx = 0, ty = 0, multi = false;
+  document.addEventListener('touchstart', function(e){
+    multi = e.touches.length > 1;
+    tx = e.changedTouches[0].clientX; ty = e.changedTouches[0].clientY;
+  }, { passive: true });
+  document.addEventListener('touchend', function(e){
+    if (multi || openPanel) return;
+    if (e.target && e.target.closest && e.target.closest('.bar')) return;
+    if (window.visualViewport && window.visualViewport.scale > 1.02) return;
+    if (st.zoom > 1.05) return;
+    var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 2) go(dx < 0 ? 1 : -1);
+  }, { passive: true });
+
+  var ly = window.scrollY;
+  window.addEventListener('scroll', function(){
+    if (openPanel) return;
+    var y = window.scrollY, d = y - ly;
+    if (Math.abs(d) < 14) return;
+    if (d > 0 && y > 120) setBars(false); else if (d < 0) setBars(true);
+    ly = y;
+  }, { passive: true });
+
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') { closePanels(); return; }
+    var t = e.target && e.target.tagName;
+    if (t === 'INPUT' || t === 'TEXTAREA') return;
+    if (openPanel) return;
+    if (e.key === '/') { e.preventDefault(); openP('pnlSearch'); return; }
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') go(1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') go(-1);
+    else if (e.key === 'Home') show(1);
+    else if (e.key === 'End') show(N);
+    else if (e.key === 'b' || e.key === 'B') toggleMark();
+    else if (e.key === 'n' || e.key === 'N') { st.tema = st.tema === 'malam' ? 'terang' : 'malam'; applyTema(); save(); }
+  });
+
+  applyTema(); applyZoom(); renderMarks(); renderNotes();
+  if (typeof requireUnlock === 'function') requireUnlock(function(){ show(st.p); }); else show(st.p);
+})();
+</script>
+</body>
+</html>
